@@ -106,7 +106,6 @@ The API therefore reports a successful login session despite invalid credentials
 SCREENSHOT/EVIDENCE
 <img width="1698" height="982" alt="image" src="https://github.com/user-attachments/assets/564fdffc-2a9b-4aaa-9069-c8311c10d071" />
 
-## Bugs Identified
 
 ### Bug 2: Find Pets by Status Returns 200 OK for Invalid Status
 
@@ -182,7 +181,6 @@ SCREENSHOT / EVIDENCE
 <img width="1280" height="682" alt="image" src="https://github.com/user-attachments/assets/9b185e75-37d5-4607-90ba-d4f035696a21" />
 
 
-## Bugs Identified
 
 ### Bug 3: Login API Uses GET Method Instead of POST
 
