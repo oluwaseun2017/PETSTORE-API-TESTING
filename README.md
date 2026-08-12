@@ -84,6 +84,8 @@ The complete Swagger Petstore Postman collection was executed using the Postman 
 
 The collection execution produced:
 
+
+- 130 total test assertions
 - 98 passed tests
 - 32 failed tests
 - 0 skipped tests
