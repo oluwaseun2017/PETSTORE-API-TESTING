@@ -23,6 +23,7 @@ https://petstore.swagger.io/
 The following API modules were tested:
 
 ### Pet
+
 - Add a new pet
 - Update an existing pet
 - Find pets by status
@@ -33,12 +34,14 @@ The following API modules were tested:
 - Upload pet image
 
 ### Store
+
 - Get store inventory
 - Place an order
 - Get order by ID
 - Delete an order
 
 ### User
+
 - Create user
 - Create users with list
 - Create users with array
@@ -57,220 +60,114 @@ The following validations were performed:
 - Response body
 - Required response fields
 - Response values
-- Successful and negative scenarios
+- Successful scenarios
+- Negative scenarios
 - Response time
+
+## Test Execution
+
+The complete Swagger Petstore Postman collection was executed using the Postman Collection Runner.
+
+### Test Execution Results
+
+| Metric | Result |
+|---|---:|
+| Total Tests | 130 |
+| Passed | 98 |
+| Failed | 32 |
+| Skipped | 0 |
+| Errors | 0 |
+| Average Response Time | 739 ms |
+| Execution Duration | 19.24 seconds |
+
+### Test Result Summary
+
+The collection execution produced:
+
+- 98 passed tests
+- 32 failed tests
+- 0 skipped tests
+- 0 execution errors
+
+The failed tests were reviewed to determine whether they were caused by API behavior, test data, unavailable resources, or incorrect test assertions.
+
+Some failures were related to resources that were no longer available, such as previously created Pet, Order, and User records returning `404 Not Found`.
+
+Confirmed API defects were documented separately as GitHub Issues.
 
 ## Bugs Identified
 
-### Bug 1: Login API accepts invalid credentials
+During testing, three API issues were identified and documented in GitHub Issues.
 
-The Login API accepts an invalid username/password combination and returns HTTP `200 OK` instead of an appropriate error response.
+| Bug | Title | Severity | Priority | Status |
+|---|---|---|---|---|
+| Bug #1 | Login API returns 200 OK for invalid credentials | High | High | Open |
+| Bug #2 | Find Pets by Status returns 200 OK for invalid status | Medium | Medium | Open |
+| Bug #3 | Login API uses GET method instead of POST | High | High | Open |
 
-Description
+### Bug #1 – Login API Returns 200 OK for Invalid Credentials
 
-The Login API incorrectly authenticates users when invalid username/password credentials are supplied. Instead of rejecting the authentication attempt with an appropriate error response, the API returns HTTP 200 OK and a successful login message containing a session ID.
+The Login API accepts an invalid username and password combination and returns `200 OK` with a successful login session response instead of rejecting the authentication attempt.
 
-This indicates that invalid credentials may be accepted as valid.
+**Expected:** Invalid credentials should be rejected with an appropriate error response.
 
-Preconditions
-Swagger Petstore API is accessible.
-Login endpoint is available.
-Use a username/password combination that does not belong to an existing user.
+**Actual:** The API returns `200 OK` and a login session message.
 
-Steps to Reproduce
+Full reproduction steps, evidence, expected result, and actual result are documented in GitHub Issue #1.
 
-Open the Swagger Petstore collection in Postman.
-Navigate to User → Login.
-Select Invalid username/password supplied.
-Enter an invalid username, for example:
-Username: InvalidUser123456
-Password: WrongPassword999
-Send the request.
-Observe the HTTP response and response body.
+### Bug #2 – Find Pets by Status Returns 200 OK for Invalid Status
 
-**Expected Result:**
-The API should reject invalid credentials and return an appropriate error status, such as `400 Bad Request`, with an error message indicating invalid credentials.
+The Find Pets by Status API accepts an invalid status value and returns `200 OK` with an empty array instead of rejecting the invalid parameter.
 
-**Actual Result:**
-The API returns:
+**Expected:** The API should validate the status value and return an appropriate error response for invalid values.
 
-```json
-{
-  "code": 200,
-  "type": "unknown",
-  "message": "logged in user session:1786140518418"
-}
+**Actual:** The API returns `200 OK` with an empty array.
 
-The API therefore reports a successful login session despite invalid credentials.
+Full reproduction steps, evidence, expected result, and actual result are documented in GitHub Issue #2.
 
-SCREENSHOT/EVIDENCE
-<img width="1698" height="982" alt="image" src="https://github.com/user-attachments/assets/564fdffc-2a9b-4aaa-9069-c8311c10d071" />
+### Bug #3 – Login API Uses GET Method Instead of POST
 
+The Login API is configured to use the `GET` method instead of the expected `POST` method for submitting authentication credentials.
 
-### Bug 2: Find Pets by Status Returns 200 OK for Invalid Status
+**Expected:** The Login API should support `POST` for authentication requests.
 
-Bug Title
+**Actual:** `POST /user/login` returns `404 Not Found`, while `GET /user/login` returns `200 OK`.
 
-Find Pets by Status API returns 200 OK instead of an error when an invalid status value is provided
+Full reproduction steps, evidence, expected result, and actual result are documented in GitHub Issue #3.
 
-Module
+## Repository Contents
 
-Pet API – Find Pets by Status
-Endpoint
+This repository contains:
 
-GET /pet/findByStatus
+- Postman API test collection
+- Automated API test scripts
+- Test assertions
+- API test execution results
+- Documentation of identified API defects
 
-Severity
-Medium
+## Test Approach
 
-Priority
-Medium
+The following approach was used during testing:
 
-Bug Type
-API Validation / Functional
+1. Imported the Swagger Petstore API collection into Postman.
+2. Reviewed the available Pet, Store, and User endpoints.
+3. Executed positive and negative test scenarios.
+4. Added assertions for response status codes.
+5. Validated response body and required fields.
+6. Validated response values.
+7. Validated response format.
+8. Validated response time.
+9. Executed the complete collection using the Postman Collection Runner.
+10. Reviewed failed test results.
+11. Investigated unexpected API behavior.
+12. Documented confirmed defects as GitHub Issues.
 
-Environment
-API: Swagger Petstore
-Tool: Postman
-Endpoint: /pet/findByStatus
-HTTP Method: GET
-Test Scenario: Invalid status value
+## Conclusion
 
-Description
+The Swagger Petstore API was tested across the Pet, Store, and User modules using Postman.
 
-The Find Pets by Status API does not properly validate the status query parameter.
-When an invalid status value such as wisdom is provided, the API returns a successful 200 OK response with an empty response body/array.
-According to the API specification, the status parameter is expected to accept predefined values such as:
+A total of 130 automated test assertions were executed, with 98 passing and 32 failing.
 
-Steps to Reproduce
-1.Open Postman.
-2.Navigate to the Find Pets by Status endpoint.
-3.Select the GET HTTP method.
-4.Use the following endpoint:
-GET /pet/findByStatus
-5.Add the status query parameter.
-6.Enter an invalid status value, for example:
-status=wisdom
-7.Send the request.
-8.Observe the HTTP status code and response body.
+The failed tests were reviewed and the confirmed API defects were documented separately in GitHub Issues.
 
-Test Request
-GET {{baseUrl}}/pet/findByStatus?status=wisdom
-
-Query Parameter
-Parameter  	  Value	             Validity
-status	      wisdom	        ❌ Invalid
-
-ACTUAL RESULT
-The API Return
-200 OK
-with an empty response array:
-JSON []
-As shown in the Postman response, the request is treated as successful even though an invalid status value was supplied.
-
-EXPECTED RESULT
-The API should validate the status query parameter against the allowed values.
-When an invalid value such as wisdom is provided, the API should reject the request and return an appropriate error response, for example:
-
-400 Bad Request
-with a meaningful error message such as:
-{
-  "message": "Invalid status value. Allowed values are: available, pending, sold."
-}
-SCREENSHOT / EVIDENCE
-<img width="1280" height="682" alt="image" src="https://github.com/user-attachments/assets/9b185e75-37d5-4607-90ba-d4f035696a21" />
-
-
-
-### Bug 3: Login API Uses GET Method Instead of POST
-
-Bug Title
-Login API endpoint is incorrectly configured/documented as GET instead of POST request
-
-Severity
-High
-
-Priority
-High
-
-Environment
-API: Petstore Swagger API
-Tool: Postman
-Endpoint: /user/login
-Request Methods Tested: GET and POST
-
-Description
-
-The Login API endpoint is currently documented and implemented to accept a GET request. However,
-a login operation should use a POST request because authentication credentials such as username and password are submitted to the server.
-When the /user/login endpoint is called using a POST request in Postman, the API returns a 404 Not Found response,
-indicating that the POST method is not supported for the endpoint.
-However, when the same endpoint is changed to a GET request, the API returns a 200 OK response.
-This indicates that the API is configured to handle login through a GET request instead of the expected POST request.
-
-Preconditions
-Access to the Petstore API documentation.
-Postman is installed and available.
-Valid login credentials are available.
-
-Steps to Reproduce
-Open the Petstore Swagger API documentation.
-Navigate to the User section.
-Locate the Login user endpoint.
-Observe that the endpoint is documented with the GET HTTP method.
-Open Postman.
-Configure a request to the Login endpoint.
-Select POST as the HTTP method.
-Provide the required login parameters, such as username and password.
-Send the request.
-Observe the response.
-Change the HTTP method from POST to GET.
-Send the request again.
-Compare both responses.
-
-Actual Result
-POST /user/login returns 404 Not Found.
-GET /user/login returns 200 OK.
-The API therefore does not support login through the POST method.
-
-Expected Result
-
-The Login API should support a POST request for submitting authentication credentials.
-A successful POST request with valid credentials should return 200 OK and the appropriate authentication response.
-The API documentation should also correctly reflect the supported HTTP method.
-
-Expected API Behavior
-Request:
-POST /user/login
-Example request body:
-{
-  "username": "testuser",
-  "password": "password123"
-}
-Expected response:
-200 OK
-The response should contain the appropriate login/authentication information as defined by the API specification.
-
-Actual API Behavior
-Using POST:
-POST /user/login
-Response:
-404 Not Found
-Using GET:
-GET /user/login
-Response:
-200 OK
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+This project demonstrates API functional testing, negative testing, response validation, assertion writing, test automation using Postman, test execution using the Collection Runner, and defect reporting using GitHub.
